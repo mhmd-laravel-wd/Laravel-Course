@@ -9,7 +9,7 @@ class AwadController extends Controller
 
     public function awad()
     {
-        $array = ["awad", "ziad", "omran"];
+        $array = ["awad", "ziad", "omran","hesham"];
         dd($array);
     }
 
