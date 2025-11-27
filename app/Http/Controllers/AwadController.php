@@ -20,4 +20,16 @@ class AwadController extends Controller
         $data['message'] = $message;
         dd($data);
     }
+
+
+     public function newfunction(Request $r)
+    {
+        $message = $r->age > 18 ? "can inter to the system" : "this user smooler than 18";
+        $data = $r->all();
+        $data['message'] = $message;
+        dd($data);
+    }
+
 }
+
+
