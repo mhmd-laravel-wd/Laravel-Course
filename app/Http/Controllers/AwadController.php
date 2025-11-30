@@ -9,8 +9,7 @@ class AwadController extends Controller
 
     public function awad()
     {
-        $array = ["awad", "ziad", "omran","hesham"];
-        dd($array);
+
     }
 
     public function requestWithgggData(Request $r)
