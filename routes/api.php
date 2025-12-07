@@ -7,4 +7,6 @@ use App\Http\Controllers\Auther\AutherController;
 
 Route::get('posts',[PostsController::class,'index']);
 Route::get('posts/{id}',[PostsController::class,'show']);
+Route::post('posts/{id}',[PostsController::class,'edit']);
+Route::delete('posts/{id}',[PostsController::class,'destroy']);
 Route::post('posts',[PostsController::class,'store']);

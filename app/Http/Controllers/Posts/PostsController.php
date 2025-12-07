@@ -7,6 +7,7 @@ use App\Models\Post;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Storage;
 
 class PostsController extends Controller
 {
@@ -39,22 +40,92 @@ class PostsController extends Controller
         }
     }
 
-    public function index(){
+    public function index()
+    {
 
         $posts = Post::get();
-        return $this->successResponse($posts,200,'تم جلب جميع المناشير');
+        return $this->successResponse($posts, 200, 'تم جلب جميع المناشير');
     }
 
 
-    public function show($id){
+    public function show($id)
+    {
         $post = Post::find($id);
         // $post = Post::where('id',$id)->first();
-        if(!$post){
-        return $this->errorResponse([],404,'المنشور غير موجود');
+        if (!$post) {
+            return $this->errorResponse([], 404, 'المنشور غير موجود');
         }
-        $post->image =$post->image ? asset('storage/' . $post->image):$post->image ;
-        $post->video =$post->video ? asset('storage/' . $post->video):$post->video ;
 
-        return $this->successResponse($post,200,'تم جلب المنشور');
+        return $this->successResponse($post, 200, 'تم جلب المنشور');
+    }
+
+
+
+    public function edit(Request $request, int $id)
+    {
+        try {
+
+            //toDO Validation Task
+
+            // $data = $request->validated();
+            $data = $request->all();
+
+            $post = Post::find($id);
+            if (!$post) {
+                return $this->errorResponse([], 404, 'المنشور غير موجود');
+            }
+
+            if (isset($data['image']) && $data['image']) {
+                $data['image'] = $request->file('image')->store('awad/images', 'public');
+                if ($post->image) {
+                    Storage::disk('public')->delete($post->image);
+                }
+            }
+            if (isset($data['video']) && $data['video']) {
+                $data['video'] = $request->file('video')->store('awad/videos', 'public');
+                if ($post->video) {
+                    Storage::disk('public')->delete($post->video);
+                }
+            }
+
+
+            // $data['image'] = asset('storage/' .  $data['image']);
+            // $data['video'] = asset('storage/' .  $data['video']);
+
+
+
+            $post->update($data);
+
+            return $this->successResponse($post, 201, 'تم تعديل المنشور');
+        } catch (Exception $e) {
+
+            Log::error("PostsController@edit", [
+                "File" => $e->getFile(),
+                "Line" => $e->getLine(),
+                "Message" => $e->getMessage()
+            ]);
+            return $this->errorResponse([], 400, 'فشل في تعديل المنشور');
+        }
+    }
+
+
+    public function destroy($id)
+    {
+        $post = Post::find($id);
+        // $post = Post::where('id',$id)->first();
+        if (!$post) {
+            return $this->errorResponse([], 404, 'المنشور غير موجود');
+        }
+
+        if ($post->delete()) {
+            if ($post->image) {
+                Storage::disk('public')->delete($post->image);
+            }
+            if ($post->video) {
+                Storage::disk('public')->delete($post->video);
+            }
+        }
+
+        return $this->successResponse($post, 200, 'تم حذف  المنشور');
     }
 }
