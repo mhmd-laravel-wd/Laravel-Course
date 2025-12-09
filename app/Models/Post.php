@@ -15,21 +15,30 @@ class Post extends Model
         'descreption',
         'image',
         'title',
-        'video'
+        'video',
+        'is_active',
+        'video_type',
+
     ];
 
     // protected $guarded = [];
 
 
-    public function getImageAttribute()
+    // public function getImageAttribute()
+    // {
+
+    //     return $this->attributes['image'] ? url(Storage::url($this->attributes['image'])) : $this->attributes['image'];
+    // }
+
+
+    // public function getVideoAttribute()
+    // {
+    //     return $this->attributes['video'] ? url(Storage::url($this->attributes['video'])) : $this->attributes['video'];
+    // }
+
+
+    public function setTitleAttribute($value)
     {
-
-        return $this->attributes['image'] ? url(Storage::url($this->attributes['image'])) : $this->attributes['image'];
-    }
-
-
-    public function getVideoAttribute()
-    {
-        return $this->attributes['video'] ? url(Storage::url($this->attributes['video'])) : $this->attributes['video'];
+        $this->attributes['title'] = ucwords($value);
     }
 }

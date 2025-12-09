@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Posts;
 use Exception;
 use App\Models\Post;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\PostResource;
+use App\Http\Requests\PostEditRequest;
 use Illuminate\Support\Facades\Storage;
 
 class PostsController extends Controller
@@ -21,14 +24,16 @@ class PostsController extends Controller
             $data = $request->all();
 
             $data['image'] = $request->file('image')->store('awad/images', 'public');
-            $data['video'] = $request->file('video')->store('awad/videos', 'public');
+            if (isset($data['video']) && $data['video'] && isset($data['video_type']) && $data['video_type'] && $data['video_type'] == "local") {
+                $data['video'] = $request->file('video')->store('awad/videos', 'public');
+            }
 
             // $data['image'] = asset('storage/' .  $data['image']);
             // $data['video'] = asset('storage/' .  $data['video']);
 
             $post = Post::create(attributes: $data);
 
-            return $this->successResponse($post, 201, 'تم إنشاء المنشور');
+            return $this->successResponse(PostResource::make($post), 201, 'تم إنشاء المنشور');
         } catch (Exception $e) {
 
             Log::error("PostsController@store", [
@@ -43,8 +48,8 @@ class PostsController extends Controller
     public function index()
     {
 
-        $posts = Post::get();
-        return $this->successResponse($posts, 200, 'تم جلب جميع المناشير');
+        $posts = Post::where(['is_active' => true])->get();
+        return $this->successResponse(PostResource::collection($posts), 200, 'تم جلب جميع المناشير');
     }
 
 
@@ -55,19 +60,21 @@ class PostsController extends Controller
         if (!$post) {
             return $this->errorResponse([], 404, 'المنشور غير موجود');
         }
+        if (!$post->is_active) {
+            return $this->errorResponse([], 400, 'المنشور المعني غير مفعل');
+        }
 
-        return $this->successResponse($post, 200, 'تم جلب المنشور');
+        Log::info("awd", [$post]);
+        return $this->successResponse(PostResource::make($post), 200, 'تم جلب المنشور');
     }
 
-
-
-    public function edit(Request $request, int $id)
+    public function edit(PostEditRequest $request, int $id)
     {
         try {
 
             //toDO Validation Task
 
-            // $data = $request->validated();
+            $request->validated();
             $data = $request->all();
 
             $post = Post::find($id);
@@ -81,13 +88,14 @@ class PostsController extends Controller
                     Storage::disk('public')->delete($post->image);
                 }
             }
-            if (isset($data['video']) && $data['video']) {
+            if (isset($data['video']) && $data['video'] && isset($data['video_type']) && $data['video_type'] && $data['video_type'] == "local") {
                 $data['video'] = $request->file('video')->store('awad/videos', 'public');
                 if ($post->video) {
                     Storage::disk('public')->delete($post->video);
                 }
             }
 
+            // $post->is_active = !$post->is_active;
 
             // $data['image'] = asset('storage/' .  $data['image']);
             // $data['video'] = asset('storage/' .  $data['video']);
@@ -96,7 +104,7 @@ class PostsController extends Controller
 
             $post->update($data);
 
-            return $this->successResponse($post, 201, 'تم تعديل المنشور');
+            return $this->successResponse(PostResource::make($post), 201, 'تم تعديل المنشور');
         } catch (Exception $e) {
 
             Log::error("PostsController@edit", [
@@ -121,11 +129,11 @@ class PostsController extends Controller
             if ($post->image) {
                 Storage::disk('public')->delete($post->image);
             }
-            if ($post->video) {
+            if ($post->video && $post->video_type == "local") {
                 Storage::disk('public')->delete($post->video);
             }
         }
 
-        return $this->successResponse($post, 200, 'تم حذف  المنشور');
+        return $this->successResponse(null, 200, 'تم حذف  المنشور');
     }
 }
