@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Posts;
 
+use App\Http\Traits\Arrays;
 use Exception;
 use App\Models\Post;
 use Illuminate\Http\Request;
@@ -14,6 +15,9 @@ use Illuminate\Support\Facades\Storage;
 
 class PostsController extends Controller
 {
+
+    use Arrays;
+
     public function store(Request $request)
     {
         try {
@@ -135,5 +139,21 @@ class PostsController extends Controller
         }
 
         return $this->successResponse(null, 200, 'تم حذف  المنشور');
+    }
+
+
+
+
+
+
+    public function sort(Request $request, $sort)
+    {
+
+        [$status, $data] = $this->sort_array($request->array, $sort);
+
+        if (!$status) {
+            return $this->errorResponse(null, 400, "False");
+        }
+        return $this->successResponse($data, 200, "True");
     }
 }
