@@ -12,7 +12,12 @@ Route::post('posts/{id}', [PostsController::class, 'edit']);
 Route::delete('posts/{id}', [PostsController::class, 'destroy']);
 Route::post('posts', [PostsController::class, 'store']);
 Route::post('/test/{sort}', [PostsController::class, 'sort']);
-Route::get('/test', [TestController::class,'test']);
-Route::post('/login', [AuthController::class,'login']);
 
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 
+Route::middleware(['auth:sanctum'])->group(function () {
+
+    Route::get('/test', [TestController::class, 'test']);
+    Route::get('/logout', [AuthController::class, 'logout']);
+});
