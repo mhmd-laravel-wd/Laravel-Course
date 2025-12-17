@@ -22,7 +22,7 @@ class PostResource extends JsonResource
             'image' => $this->image ? url(Storage::url($this->image)) : $this->image,
             'video' => $this->video && $this->video_type == "local" ? url(Storage::url($this->video)) : $this->video,
             'video_type' => $this->video_type,
-
+            'commints'=>$this->commints,
         ];
     }
 }

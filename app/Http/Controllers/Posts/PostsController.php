@@ -67,6 +67,7 @@ class PostsController extends Controller
         if (!$post->is_active) {
             return $this->errorResponse([], 400, 'المنشور المعني غير مفعل');
         }
+        $post->load(['commints']);
 
         Log::info("awd", [$post]);
         return $this->successResponse(PostResource::make($post), 200, 'تم جلب المنشور');

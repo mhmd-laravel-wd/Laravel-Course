@@ -41,4 +41,9 @@ class Post extends Model
     {
         $this->attributes['title'] = ucwords($value);
     }
+
+
+    public function commints(){
+        return $this->hasMany(commint::class,'post_id');
+    }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Table1;
+use App\Models\Table2;
 use App\Http\Controllers\Controller;
 
 class TestController extends Controller
@@ -10,7 +12,7 @@ class TestController extends Controller
 
     public function test()
     {
-
-        return $this->successResponse(null, 200, "true");
+        $data = Table2::with(['table1s'])->get();
+        return $this->successResponse($data, 200, "true");
     }
 }

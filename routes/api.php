@@ -13,11 +13,16 @@ Route::delete('posts/{id}', [PostsController::class, 'destroy']);
 Route::post('posts', [PostsController::class, 'store']);
 Route::post('/test/{sort}', [PostsController::class, 'sort']);
 
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', action: [AuthController::class, 'login']);
 Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+Route::post('auth/reset-password', [AuthController::class, 'doResetPassword']);
+
+
+Route::post('/verify-email', [AuthController::class, 'verifyEmail']);
+Route::post('auth/verify-email', [AuthController::class, 'doVerifyEmail']);
+Route::get('/test', [TestController::class, 'test']);
 
 Route::middleware(['auth:sanctum'])->group(function () {
 
-    Route::get('/test', [TestController::class, 'test']);
     Route::get('/logout', [AuthController::class, 'logout']);
 });

@@ -26,13 +26,17 @@ class SendResetPasswordJob implements ShouldQueue
      */
     public function handle(): void
     {
-
-        $code = Str::random(6);
-        DB::table('reset_email_password')->insert([
-            'email'=>$this->email,
-            'code'=>$code,
-            'expire_at'=>now()->addMinutes(10)
-        ]);
+        $code = DB::table('reset_email_password')
+            ->where('email', $this->email)
+            ->where('expire_at', ">", now())->first();
+        if (!$code) {
+            $code = Str::random(6);
+            DB::table('reset_email_password')->insert([
+                'email' => $this->email,
+                'code' => $code,
+                'expire_at' => now()->addMinutes(10)
+            ]);
+        }
         Mail::to($this->email)->send(new SendResetPasswordMail($code));
     }
 }

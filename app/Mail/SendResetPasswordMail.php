@@ -24,7 +24,6 @@ class SendResetPasswordMail extends Mailable
 
     public function build()
     {
-        Log::info('SendResetPasswordMail build method called with code: ' . $this->code);
         return $this->view('emails.reset_password')->with(['code' => $this->code]);
     }
 }
