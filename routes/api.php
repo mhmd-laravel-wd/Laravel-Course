@@ -21,6 +21,7 @@ Route::post('auth/reset-password', [AuthController::class, 'doResetPassword']);
 Route::post('/verify-email', [AuthController::class, 'verifyEmail']);
 Route::post('auth/verify-email', [AuthController::class, 'doVerifyEmail']);
 Route::get('/test', [TestController::class, 'test']);
+Route::post('/assing-role', [TestController::class, 'assingRole']);
 
 Route::middleware(['auth:sanctum'])->group(function () {
 
