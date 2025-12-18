@@ -35,6 +35,7 @@ class AuthController extends Controller
         }
         $user->tokens()->delete();
         $token  = $user->createToken($user->name . "-laravel@course")->plainTextToken;
+        $user->load(['role.permissions']);
         return $this->successResponse(['user' => $user, 'token' => $token], 201, "تم تسجبل الدخول بنجاح");
     }
 
